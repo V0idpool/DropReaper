@@ -2,6 +2,13 @@
 
 DropReaper is a Windows app that watches Twitch and Kick streams in the background and farms drops for you. You can run multiple Twitch and Kick accounts at the same time since each account gets its own separate browser profile.
 
+<div align="center">
+  <h1>DropReaper | Twitch & Kick Drop Miner v0.8a</h1>
+  <p>DropReaper is a Windows app that watches Twitch and Kick streams in the background and farms drops for you. You can run multiple Twitch and Kick accounts at the same time since each account gets its own separate browser profile.</p>
+
+  <img width="1222" height="758" alt="image" src="https://github.com/user-attachments/assets/29522d0f-0448-47c2-abb1-6f8a3921ea6b" />
+</div>
+
 ## Setup
 
 1. Download the release zip and extract it somewhere (like your Desktop). Don't put it inside `Program Files` because it saves its settings, logs, and browser profiles locally.
