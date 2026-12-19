@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DropReaper — Twitch &amp; Kick Drop Miner for Windows</title>
+  <meta name="description" content="Free Windows app that watches Twitch and Kick streams in the background and farms drops across multiple accounts." />
+  <link rel="icon" type="image/png" href="img/dropreaper.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#0a0b0f',
+            surface: '#11131a',
+            recessed: '#07080b',
+            line: '#242938',
+            ink: '#f0f4fc',
+            muted: '#949eb6',
+            pink: '#ff2a7a',
+            twitch: '#9146ff',
+            kick: '#53fc18',
+            ok: '#22ff88',
+            cyan: '#38bdf8',
+            warn: '#ffc42e',
+            danger: '#ff2e4c'
+          },
+          fontFamily: {
+            sans: ['"Segoe UI"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
+            mono: ['Consolas', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: #0a0b0f;
+      color: #f0f4fc;
+    }
+
+    code.ui {
+      font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      color: #f0f4fc;
+      background: #11131a;
+      border: 1px solid #242938;
+      padding: 0.08rem 0.35rem;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+
+    .guide-tab {
+      position: relative;
+      color: #949eb6;
+      padding-bottom: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      white-space: nowrap;
+      transition: color 0.12s ease, border-color 0.12s ease;
+    }
+    .guide-tab:hover { color: #f0f4fc; }
+    .guide-tab[aria-selected="true"] {
+      color: #f0f4fc;
+      border-bottom-color: #ff2a7a;
+    }
+
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details .faq-mark::before { content: "+"; }
+    details[open] .faq-mark::before { content: "−"; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-pink/30 selection:text-white">
+
+  <div class="max-w-5xl mx-auto px-5 sm:px-8">
+
+    <header class="h-16 border-b border-line flex items-center justify-between gap-6">
+      <a href="#" class="flex items-center gap-2.5 text-ink">
+        <img src="img/dropreaper.png" alt="" class="w-6 h-6 object-contain" onerror="this.style.display='none'" />
+        <span class="font-extrabold tracking-tight text-base">DROP<span class="text-pink">REAPER</span></span>
+      </a>
+
+      <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-7 text-sm text-muted">
+        <a href="#features" class="hover:text-ink transition-colors">Features</a>
+        <a href="#setup" class="hover:text-ink transition-colors">Setup</a>
+        <a href="#guide" class="hover:text-ink transition-colors">Guide</a>
+        <a href="#faq" class="hidden sm:inline hover:text-ink transition-colors">FAQ</a>
+        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-pink transition-colors">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="pt-14 sm:pt-20 pb-14">
+        <div class="max-w-2xl">
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink">DropReaper</h1>
+          <p class="mt-4 text-base sm:text-lg text-muted leading-relaxed">
+            A Windows app that watches <span class="text-[#c49bff]">Twitch</span> and <span class="text-kick">Kick</span> streams in the background and farms drops for you. Run multiple accounts at the same time since each one gets its own separate browser profile.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href="https://github.com/V0idpool/DropReaper/releases/latest" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center px-5 py-2.5 rounded text-sm font-bold bg-pink text-white hover:brightness-110 transition">
+              Download v1.0.0.0
+            </a>
+            <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center px-5 py-2.5 rounded text-sm font-semibold border border-line text-ink hover:border-muted transition">
+              All Releases
+            </a>
+            <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center justify-center px-3 py-2.5 text-sm text-muted hover:text-ink transition">
+              Need help? DM on Discord
+            </a>
+          </div>
+
+          <p class="mt-4 text-xs text-muted">
+            Windows 10 or 11 (64-bit) &middot; Free &middot; Portable zip, no installer
+          </p>
+        </div>
+
+        <figure class="mt-10 sm:mt-12 border border-line rounded-md overflow-hidden bg-recessed">
+          <img
+            src="https://github.com/user-attachments/assets/00cac798-77fc-4da1-b6fc-b13aabd64955"
+            alt="DropReaper main window showing active Twitch and Kick sessions"
+            width="1219"
+            height="760"
+            class="w-full h-auto block"
+          />
+        </figure>
+      </section>
+
+      <section id="features" class="border-t border-line">
+        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
+          <h2 class="md:col-span-4 text-base font-bold text-ink">Multi-account drop farming</h2>
+          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
+            <p>
+              Sign into as many Twitch and Kick accounts as you want. Each account keeps its own isolated WebView2 browser profile so logins and cookies never collide. Auto-claim completed drops on both platforms, pin a specific campaign to force it first, or turn on <code class="ui">HEAD-Only Mode</code> if you'd rather poll lightweight requests instead of playing a muted 160p stream.
+            </p>
+            <p>
+              You can also keep farming watch time on unlinked campaigns so you don't lose progress while waiting to connect your game account, and choose whether general drops pick top viewers, streamers you follow, or smaller channels.
+            </p>
+          </div>
+        </div>
+
+        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
+          <h2 class="md:col-span-4 text-base font-bold text-ink">Idle farming, raids &amp; points</h2>
+          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
+            <p>
+              When an account doesn't have active drops, it can switch to Kick viewer XP/level farming, Twitch 12-minute watch streaks, or channel point farming with automatic +50 bonus chest clicks. Pull in your live followed channels and order your favorites (or ignore channels you don't want watched) inside <code class="ui">Manage Channels...</code>.
+            </p>
+            <p>
+              Inside <code class="ui">Points &amp; Raids...</code> you can stay through Twitch raids for the +250 bonus, open a second hidden tab when idle to farm two channels at once (closes itself as soon as a real drop starts), and optionally turn on prediction auto-betting. Predictions are off by default, can stick to majority odds (&ge; 55%), and enforce max bet, minimum point reserve, and daily risk limits (default: 250 max bet, 2,000 reserve, 1,000/day).
+            </p>
+          </div>
+        </div>
+
+        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
+          <h2 class="md:col-span-4 text-base font-bold text-ink">Filters, overrides &amp; proxies</h2>
+          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
+            <p>
+              Pick which games to farm using the searchable <code class="ui">Manage Game Filters...</code> window. Double-click discovered games to move them over, add games manually by name or slug, or flip on <code class="ui">Exclude Mode (Blacklist)</code> to farm everything except the games you list.
+            </p>
+            <p>
+              Need one account to behave differently? Open <code class="ui">Settings...</code> on the Accounts tab to override global options, give it its own game filter, or assign a custom <code class="ui">http://</code>, <code class="ui">https://</code>, <code class="ui">socks4://</code>, or <code class="ui">socks5://</code> proxy.
+            </p>
+          </div>
+        </div>
+
+        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
+          <h2 class="md:col-span-4 text-base font-bold text-ink">Discord alerts, RPC &amp; stats</h2>
+          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
+            <p>
+              Hook up a Discord webhook from your own server for claimed drops (with reward thumbnails), ready-to-claim drops, expired sessions, and new campaigns going live. DropReaper sets its logo as the webhook avatar automatically, supports optional User ID pings with a <code class="ui">Detect</code> button for the Discord desktop app, and keeps new campaign posts silent so they don't ping you.
+            </p>
+            <p>
+              There's also optional Discord Rich Presence (off by default, never displays your Twitch or Kick usernames), a local HTML stats report with charts, loot gallery, activity timeline, and CSV/JSON export, saved window size and column widths, and one-click JSON config backup.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="setup" class="py-14 border-t border-line grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div class="md:col-span-7">
+          <h2 class="text-xl font-bold text-ink">Setup</h2>
+          <ol class="mt-5 space-y-3.5 text-sm text-muted leading-relaxed list-decimal list-outside pl-5">
+            <li>
+              Download the release zip and extract it somewhere like your Desktop. Don't put it inside <code class="ui">Program Files</code> so Windows doesn't fight it over permissions.
+            </li>
+            <li>
+              Run <code class="ui">DropReaper.exe</code>. Windows SmartScreen will probably pop up the first time since I don't pay for a code-signing cert. Click <code class="ui">More info</code> and then <code class="ui">Run anyway</code>.
+            </li>
+            <li>
+              Click <code class="ui">+ Twitch Account</code> or <code class="ui">+ Kick Account</code> on the Dashboard (or on the Accounts tab).
+            </li>
+            <li>
+              Log in through the popup window. Once it connects, DropReaper loads your active campaigns and starts farming automatically.
+            </li>
+          </ol>
+        </div>
+
+        <div class="md:col-span-5 md:border-l md:border-line md:pl-8">
+          <h3 class="text-base font-bold text-ink">What you need</h3>
+          <ul class="mt-4 space-y-2.5 text-sm text-muted list-disc list-outside pl-5">
+            <li>Windows 10 or 11 (64-bit)</li>
+            <li>Microsoft Edge WebView2 Runtime (already on Windows 11, usually already on Windows 10)</li>
+            <li>.NET 10 Desktop Runtime (only needed if you grabbed a non-self-contained build)</li>
+          </ul>
+          <p class="mt-5 text-xs text-muted leading-relaxed">
+            Settings, logs, history, and per-account browser profiles are all stored locally. Nothing gets sent to any server except Twitch, Kick, and whatever Discord webhook you configure yourself.
+          </p>
+        </div>
+      </section>
+
+      <section id="guide" class="py-14 border-t border-line">
+        <h2 class="text-xl font-bold text-ink">How to use it</h2>
+
+        <div role="tablist" aria-label="App sections" class="mt-6 flex gap-6 border-b border-line overflow-x-auto">
+          <button type="button" role="tab" class="guide-tab" aria-selected="true" aria-controls="panel-dashboard" id="tab-dashboard">Dashboard</button>
+          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-accounts" id="tab-accounts">Accounts</button>
+          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-campaigns" id="tab-campaigns">Campaigns</button>
+          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings">Settings</button>
+          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-logs" id="tab-logs">Logs &amp; Tray</button>
+        </div>
+
+        <div id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" class="pt-7 text-sm text-muted leading-relaxed space-y-4">
+          <p>
+            The three cards at the top show how many accounts are mining, how many active campaigns are tracked, and whether you're running in <code class="ui">160p Muted Video</code> or <code class="ui">HEAD-Only Mode</code>. Clicking any of them jumps straight to that tab.
+          </p>
+          <p>
+            Right above <code class="ui">Active Sessions</code> you've got the quick add buttons, <code class="ui">Stats Report</code>, and a live <code class="ui">Today:</code> counter showing drops claimed, bonus/raid points, watch streaks, and Kick level-ups for today. Click any account row to see the drop preview and progress bars in <code class="ui">Selected Session</code> at the bottom (or your Kick level / watch streak / channel points progress when idle).
+          </p>
+          <div>
+            <p class="text-ink font-semibold mb-2">Right-click any row in Active Sessions to:</p>
+            <ul class="list-disc list-outside pl-5 space-y-1">
+              <li>Open the stream in your browser (if dual-channel idle farming is running, it opens both)</li>
+              <li>Copy the channel name</li>
+              <li>Jump straight to that account's campaigns</li>
+              <li>Reload drops for that account</li>
+              <li>Enable or disable the account</li>
+            </ul>
+          </div>
+        </div>
+
+        <div id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
+          <p>
+            Manage your saved Twitch and Kick logins here. Pick an account to sign back in, enable or disable it, reload its drops, open its <code class="ui">Settings...</code>, or remove it. Right-click gives you the same options plus <code class="ui">Open Profile Folder</code> to jump straight to it in Explorer.
+          </p>
+          <p>
+            Clicking <code class="ui">Settings...</code> opens per-account overrides. Every setting defaults to <code class="ui">Use Global</code> until you change it: Auto-Claim, HEAD-Only Mode, Prioritize Badges, Campaign Priority, and Kick Level Farming (Kick only). You can also toggle <code class="ui">Override Global Game Filter for This Account</code> to open the same game picker locked to that account's platform.
+          </p>
+          <p>
+            For proxies, enter <code class="ui">http://</code>, <code class="ui">https://</code>, <code class="ui">socks4://</code>, or <code class="ui">socks5://</code>. Saving a new proxy restarts that account's background browser automatically (if WebView2 holds a lock on the profile folder, just restart DropReaper). Note: inline <code class="ui">user:pass@</code> proxies don't work directly with WebView2 flags, so stick to an IP-whitelisted or local proxy.
+          </p>
+          <p>
+            The <code class="ui">Proxy</code> column shows <code class="ui">Direct</code> or the active proxy URL, and the bottom hint shows the profile folder path plus whether custom overrides are active.
+          </p>
+        </div>
+
+        <div id="panel-campaigns" role="tabpanel" aria-labelledby="tab-campaigns" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
+          <p>
+            Pick an account from the dropdown at the top to see all of its campaigns. Leave <code class="ui">Hide Completed</code> checked if you don't want finished campaigns clogging up the list. Click a campaign to load its rewards below, and click any reward for a bigger preview and watch time on the right.
+          </p>
+          <p>
+            Campaign states show as <code class="ui">MINING</code>, <code class="ui">PINNED</code>, <code class="ui">QUEUED</code>, <code class="ui">READY TO CLAIM</code>, <code class="ui">COMPLETED</code>, <code class="ui">LINK NEEDED</code>, or <code class="ui">LINK TO CLAIM</code> (when unlinked watch-only farming finishes a drop). Select any campaign and hit <code class="ui">Pin &amp; Mine Selected</code> to force it to the front until you click <code class="ui">Clear Pin</code>.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
+            <div>
+              <p class="text-ink font-semibold mb-2">Right-click a campaign:</p>
+              <ul class="list-disc list-outside pl-5 space-y-1">
+                <li>Pin or unpin it</li>
+                <li>Add the game slug to your whitelist or blocklist</li>
+                <li>Copy the game slug</li>
+                <li>Open the Twitch or Kick drops page</li>
+              </ul>
+            </div>
+            <div>
+              <p class="text-ink font-semibold mb-2">Right-click a reward:</p>
+              <ul class="list-disc list-outside pl-5 space-y-1">
+                <li>Copy the reward name</li>
+                <li>Open your drops inventory in your browser</li>
+              </ul>
+            </div>
+          </div>
+          <p class="text-xs text-muted">
+            Tip: click any column header to sort, and drag column dividers to resize. Column widths are saved across restarts.
+          </p>
+        </div>
+
+        <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-8">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">Mining &amp; Bandwidth</h3>
+            <dl class="divide-y divide-line border-t border-b border-line">
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Auto-Claim Completed Drops</dt>
+                <dd class="sm:col-span-7">Claims drops automatically as soon as they finish on both Twitch and Kick. (On by default.)</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">HEAD-Only Mode (Low Bandwidth)</dt>
+                <dd class="sm:col-span-7">Uses lightweight polling instead of playing a muted 160p stream. Good if you want to save bandwidth (Potato Net).</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Prioritize Badge Campaigns</dt>
+                <dd class="sm:col-span-7">Farms chat badge drops before normal item drops.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Kick Level Farming</dt>
+                <dd class="sm:col-span-7">Enables Kick viewer XP/level farming when idle.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Claim Twitch Bonus Points (+50)</dt>
+                <dd class="sm:col-span-7">Clicks the +50 channel points bonus chest on Twitch while watching. (On by default.)</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Twitch Watch Streaks (When Idle)</dt>
+                <dd class="sm:col-span-7">Watches channels for 12 minutes each to build watch streaks when you don't have active Twitch drops.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Farm Followed Streamers (When Idle)</dt>
+                <dd class="sm:col-span-7">Pulls your live followed Twitch and Kick channels when idle so you're farming on streamers you actually watch.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Farm Unlinked Campaigns (Watch Only)</dt>
+                <dd class="sm:col-span-7">Keeps watching <code class="ui">LINK NEEDED</code> campaigns so you can link your game account later before they expire. Won't try to auto-claim them.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Campaign Priority</dt>
+                <dd class="sm:col-span-7">How campaigns get picked when nothing is pinned: Availability Then Progress, Ending Soonest, Least Time To Next Reward, or Highest Completion.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">General Drop Streamers</dt>
+                <dd class="sm:col-span-7">How channels get picked for general drops: Top Viewers (Default), Prefer Followed, or Smaller Streamers.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">System &amp; Notifications</h3>
+            <dl class="divide-y divide-line border-t border-b border-line">
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Start with Windows</dt>
+                <dd class="sm:col-span-7">Launches DropReaper when Windows boots.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Start Minimized to Tray</dt>
+                <dd class="sm:col-span-7">Keeps the window hidden in the system tray on startup (requires Start with Windows).</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Notify on Auto-Claim</dt>
+                <dd class="sm:col-span-7">Shows a tray popup whenever a drop gets auto-claimed.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Notify When Ready (Manual Claim)</dt>
+                <dd class="sm:col-span-7">Shows a tray popup when a drop hits 100% and needs to be claimed manually.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Debug Logging</dt>
+                <dd class="sm:col-span-7">Turns on extra log output if something acts up.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Discord Rich Presence</dt>
+                <dd class="sm:col-span-7">Off by default (needs the Discord desktop app). Shows your current game, drop, and account count without showing your Twitch or Kick usernames. Switches to today's drop count when idle, and clears when you pause or close the app.</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">Filters, Alerts &amp; Reports</h3>
+            <dl class="divide-y divide-line border-t border-b border-line">
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Manage Game Filters...</dt>
+                <dd class="sm:col-span-7">Search discovered Twitch or Kick games, double-click to add/remove, or type a name or slug manually. Blank allows everything. Check <code class="ui">Exclude Mode (Blacklist)</code> to invert it.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Manage Channels...</dt>
+                <dd class="sm:col-span-7">Click <code class="ui">Load Followed</code> for a connected account, reorder your priority queue top-to-bottom, ignore channels, or paste a channel name/URL manually.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Discord Webhook...</dt>
+                <dd class="sm:col-span-7">Paste a webhook URL from your own Discord channel and pick which alerts to send. Paste your 17–20 digit User ID or click <code class="ui">Detect</code> to grab it from Discord desktop. <code class="ui">Only @ Ping on Ready to Claim / Session Expired</code> is on by default, and new campaign alerts never ping even if you turn it off.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Open Stats Report</dt>
+                <dd class="sm:col-span-7">Generates a local HTML report split into four views: Overview, Loot Vault (cards or table, badges-only toggle), Activity Feed (bonus chests, raids, predictions, streaks, Kick levels), and Accounts &amp; Games. Includes live filters, Discord summary copy, Print/PDF, and CSV/JSON export.</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Points &amp; Raids...</dt>
+                <dd class="sm:col-span-7">Stay through Twitch raids (+250, on by default), dual-channel idle farming (off by default), and opt-in prediction auto-betting with safety caps (majority odds &ge; 55%, max bet, min reserve, max daily risk per account; skips if your balance can't be verified).</dd>
+              </div>
+              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
+                <dt class="sm:col-span-5 text-ink font-medium">Config Backup</dt>
+                <dd class="sm:col-span-7"><code class="ui">Export...</code> and <code class="ui">Import...</code> save or restore settings, filters, priority channels, window size/columns, and webhook config as JSON. Logins, cookies, browser profiles, and per-account proxies are never included.</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
+          <p>
+            The <code class="ui">Logs</code> tab shows live miner output with color coding for Twitch, Kick, warnings, and errors. Use the top buttons or right-click inside the log window to copy all logs, clear them, or open the logs folder on disk.
+          </p>
+          <div>
+            <p class="text-ink font-semibold mb-2">Bottom of the sidebar:</p>
+            <ul class="list-disc list-outside pl-5 space-y-1">
+              <li><code class="ui">Pause Mining</code> / <code class="ui">Resume Mining</code> — pauses or resumes every account at once.</li>
+              <li><code class="ui">Refresh Drops</code> — forces a drop refresh across all connected accounts.</li>
+              <li><code class="ui">Minimize to Tray</code> — hides DropReaper to the system tray while it keeps farming.</li>
+            </ul>
+          </div>
+          <p>
+            Double-click the tray icon to bring the window back up, or right-click it to open DropReaper, refresh all drops, open the stats report, check for updates, or exit. Clicking the X button asks whether to minimize or close the app completely. Window size and position are saved automatically on exit.
+          </p>
+        </div>
+      </section>
+
+      <section id="faq" class="py-14 border-t border-line">
+        <h2 class="text-xl font-bold text-ink">FAQ</h2>
+
+        <div class="mt-5 divide-y divide-line border-t border-b border-line text-sm">
+          <details class="py-4 group">
+            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
+              <span>Why did Windows SmartScreen warn me?</span>
+              <span class="faq-mark font-mono text-muted shrink-0"></span>
+            </summary>
+            <p class="mt-2.5 text-muted leading-relaxed">
+              I don't pay for an EV code-signing certificate, so Windows flags new unsigned executables by default. Click <code class="ui">More info</code> and then <code class="ui">Run anyway</code>.
+            </p>
+          </details>
+
+          <details class="py-4 group">
+            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
+              <span>Why shouldn't I put it in Program Files?</span>
+              <span class="faq-mark font-mono text-muted shrink-0"></span>
+            </summary>
+            <p class="mt-2.5 text-muted leading-relaxed">
+              Windows locks down write access inside <code class="ui">Program Files</code> unless an app runs as Administrator. Extracting to your Desktop, Documents, or a games folder avoids permission errors.
+            </p>
+          </details>
+
+          <details class="py-4 group">
+            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
+              <span>Is it safe to share my Discord webhook URL or exported config?</span>
+              <span class="faq-mark font-mono text-muted shrink-0"></span>
+            </summary>
+            <p class="mt-2.5 text-muted leading-relaxed">
+              No. Treat a Discord webhook URL like a password for that channel—make your own in a private server and don't hand it out. If you have a webhook set, keep your exported config JSON private too since the URL is saved inside it (your Twitch/Kick logins, cookies, and proxies are not included).
+            </p>
+          </details>
+
+          <details class="py-4 group">
+            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
+              <span>Why isn't Discord Rich Presence or the Detect button working?</span>
+              <span class="faq-mark font-mono text-muted shrink-0"></span>
+            </summary>
+            <p class="mt-2.5 text-muted leading-relaxed">
+              Both talk to the local Discord desktop app. If you only use Discord in a browser or Discord is closed, Rich Presence won't show and you'll need to paste your 17–20 digit User ID manually. Also note that Discord hides profile link buttons from your own view, and if Discord is running as Administrator while DropReaper isn't, Windows blocks the connection.
+            </p>
+          </details>
+
+          <details class="py-4 group">
+            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
+              <span>Can I use a proxy with a username and password?</span>
+              <span class="faq-mark font-mono text-muted shrink-0"></span>
+            </summary>
+            <p class="mt-2.5 text-muted leading-relaxed">
+              WebView2 doesn't support inline <code class="ui">user:pass@</code> credentials in its proxy flag directly, so use an IP-whitelisted proxy or a local proxy forwarder.
+            </p>
+          </details>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="py-8 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
+      <div>DropReaper &middot; <a href="https://voidtechstudios.us/" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Void Tech Studios</a></div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">GitHub</a>
+        <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Releases</a>
+        <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Discord</a>
+        <a href="https://buymeacoffee.com/rustforgedev" target="_blank" rel="noopener noreferrer" class="text-pink hover:underline">Buy Me a Coffee</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.guide-tab'));
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            const active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            const panel = document.getElementById(t.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !active;
+          });
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
