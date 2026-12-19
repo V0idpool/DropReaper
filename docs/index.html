@@ -1,245 +1,1125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DropReaper — Twitch &amp; Kick Drop Miner for Windows</title>
-  <meta name="description" content="Free Windows app that watches Twitch and Kick streams in the background and farms drops across multiple accounts." />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DropReaper | Twitch &amp; Kick Drop Miner</title>
+  <meta name="description" content="Windows app that watches Twitch and Kick streams in the background and farms drops across multiple accounts." />
   <link rel="icon" type="image/png" href="img/dropreaper.png" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            void: '#0a0b0f',
-            surface: '#11131a',
-            recessed: '#07080b',
-            line: '#242938',
-            ink: '#f0f4fc',
-            muted: '#949eb6',
-            pink: '#ff2a7a',
-            twitch: '#9146ff',
-            kick: '#53fc18',
-            ok: '#22ff88',
-            cyan: '#38bdf8',
-            warn: '#ffc42e',
-            danger: '#ff2e4c'
-          },
-          fontFamily: {
-            sans: ['"Segoe UI"', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Roboto', 'sans-serif'],
-            mono: ['Consolas', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    :root { color-scheme: dark; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: #0a0b0f;
-      color: #f0f4fc;
+    :root {
+      --bg: #0a0b0f;
+      --surface: #11131a;
+      --card: #151822;
+      --recessed: #0c0e14;
+      --border: #242938;
+      --border-hi: #353b52;
+      --text: #f0f4fc;
+      --muted: #949eb6;
+      --pink: #ff2a7a;
+      --violet: #9146ff;
+      --kick: #53fc18;
+      --green: #22ff88;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--pink); }
 
     code.ui {
       font-family: Consolas, ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85em;
-      color: #f0f4fc;
-      background: #11131a;
-      border: 1px solid #242938;
-      padding: 0.08rem 0.35rem;
-      border-radius: 3px;
+      font-size: 11.5px;
+      color: var(--text);
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 4px;
       white-space: nowrap;
     }
 
-    .guide-tab {
+    /* === TOP HEADER (Matches Report Rail Accent & Brand Lockup) === */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(17, 19, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .accent-strip {
+      height: 3px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--pink), var(--violet) 50%, var(--green));
+    }
+
+    .topbar {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      padding: 3px;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+    .brand-name .drop { color: #fff; }
+    .brand-name .reaper { color: var(--pink); }
+
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .top-nav {
+      display: inline-flex;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .top-nav a {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 5px;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .top-nav a:hover {
+      background: #1d2233;
+      color: var(--text);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* === BUTTONS (Same as Report) === */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s, color 0.12s;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--pink); background: #1d2130; }
+
+    .btn-primary {
+      background: rgba(255, 42, 122, 0.22);
+      border-color: rgba(255, 42, 122, 0.65);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--pink); border-color: var(--pink); }
+
+    .btn-lg {
+      padding: 9px 18px;
+      font-size: 12.5px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* === PAGE CONTAINER === */
+    .page {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 22px 24px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .anchor { scroll-margin-top: 76px; }
+
+    /* === PANELS === */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .panel-head.wrap { flex-wrap: wrap; }
+    .panel-head h2 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+    .panel-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    /* === PILLS (Same as Report) === */
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .pill-twitch { background: rgba(145, 70, 255, 0.22); color: #c9a6ff; border: 1px solid rgba(145, 70, 255, 0.5); }
+    .pill-kick { background: rgba(83, 252, 24, 0.16); color: #8dff6a; border: 1px solid rgba(83, 252, 24, 0.45); }
+    .pill-pink { background: rgba(255, 42, 122, 0.2); color: #ff82b1; border: 1px solid rgba(255, 42, 122, 0.45); }
+    .pill-cyan { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .pill-green { background: rgba(34, 255, 136, 0.14); color: #6effb0; border: 1px solid rgba(34, 255, 136, 0.4); }
+    .pill-amber { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pill-muted { background: var(--recessed); color: var(--muted); border: 1px solid var(--border); }
+
+    /* === HERO SPLIT === */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.38fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 42, 122, 0.12), transparent 52%),
+        radial-gradient(circle at 100% 100%, rgba(145, 70, 255, 0.10), transparent 50%),
+        var(--card);
+      padding: 28px 26px;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .hero-copy h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.06;
+    }
+    .hero-copy h1 .reaper { color: var(--pink); }
+
+    .hero-desc {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hero-kv {
+      background: var(--recessed);
+      border: 1px solid #1f2434;
+      border-radius: 6px;
+      padding: 7px 10px;
+    }
+    .hero-k {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    .hero-v {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    .hero-shot-panel {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shot-frame {
+      flex: 1;
+      background: radial-gradient(circle at center, #1b1f2f 0%, #0b0d13 80%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      transition: border-color 0.14s;
+    }
+    .shot-frame:hover { border-color: var(--border-hi); }
+    .shot-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .shot-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 2px;
+    }
+
+    /* === STAT RIBBON (Identical to Report) === */
+    .stat-ribbon {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .stat-slot {
       position: relative;
-      color: #949eb6;
-      padding-bottom: 0.75rem;
-      font-size: 0.875rem;
-      font-weight: 600;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
-      white-space: nowrap;
-      transition: color 0.12s ease, border-color 0.12s ease;
+      padding: 13px 16px 12px;
+      border-right: 1px solid var(--border);
     }
-    .guide-tab:hover { color: #f0f4fc; }
-    .guide-tab[aria-selected="true"] {
-      color: #f0f4fc;
-      border-bottom-color: #ff2a7a;
+    .stat-slot:last-child { border-right: none; }
+    .stat-bar { position: absolute; top: 0; left: 0; right: 0; height: 2px; opacity: 0.9; }
+    .stat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 4px; line-height: 1.2; }
+    .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* === ASYMMETRIC BENTO (Identical to Report) === */
+    .bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .bento-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
     }
 
-    details > summary { list-style: none; cursor: pointer; }
-    details > summary::-webkit-details-marker { display: none; }
-    details .faq-mark::before { content: "+"; }
-    details[open] .faq-mark::before { content: "−"; }
+    /* === INNER TOP-ACCENT CARDS (Same as Report Account/Loot Cards) === */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .f-card {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent, var(--pink));
+      border-radius: 8px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .f-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .f-head h3 {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .f-card p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .f-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    /* === TIMELINE (Same as Report Activity Feed) === */
+    .tl-list {
+      border-left: 2px solid #22283a;
+      margin-left: 7px;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tl-row {
+      position: relative;
+      background: var(--recessed);
+      border: 1px solid #1c2130;
+      border-radius: 7px;
+      padding: 10px 12px;
+    }
+
+    .tl-row::before {
+      content: '';
+      position: absolute;
+      left: -23px;
+      top: 15px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ev-col, var(--pink));
+      border: 2px solid var(--card);
+    }
+
+    .tl-step {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ev-col, var(--pink));
+      margin-bottom: 2px;
+    }
+
+    .tl-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .tl-text strong { color: var(--text); }
+
+    /* Compact changelog list */
+    .changelog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .cl-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      background: var(--recessed);
+      border: 1px solid #1c2130;
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .cl-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Requirements */
+    .req-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .req-row {
+      background: var(--recessed);
+      border: 1px solid #1f2434;
+      border-radius: 6px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .req-name { font-size: 12.5px; font-weight: 700; color: var(--text); }
+    .req-note { font-size: 11px; color: var(--muted); text-align: right; }
+
+    .privacy-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* === MODE SWITCH & CHIPS (Same as Report) === */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active { background: #262c3f; color: #fff; }
+
+    .event-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .echip {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+    .echip:hover { color: #fff; border-color: var(--border-hi); }
+    .echip.active { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+    /* === GUIDE PANELS === */
+    .guide-panel { display: none; }
+    .guide-panel.active { display: block; }
+
+    .guide-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .guide-box {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-box h3 {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text);
+    }
+
+    .guide-box p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .guide-list li {
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.45;
+    }
+
+    .guide-list li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    .state-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* === DATA TABLE (Same as Report) === */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #1e2332;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.data-table tr:last-child td { border-bottom: none; }
+
+    table.data-table th {
+      background: var(--recessed);
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    table.data-table tbody tr { background: #10131b; }
+    table.data-table tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    table.data-table td.col-name { font-weight: 700; color: var(--text); white-space: nowrap; }
+    table.data-table td.col-desc { color: var(--muted); line-height: 1.5; }
+    table.data-table tr.is-hidden { display: none; }
+
+    /* === FAQ === */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .faq-item {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 14px;
+      transition: border-color 0.12s;
+    }
+    .faq-item[open] { border-color: var(--border-hi); }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+
+    .faq-mark {
+      font-family: Consolas, monospace;
+      color: var(--pink);
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .faq-mark::before { content: '+'; }
+    .faq-item[open] .faq-mark::before { content: '-'; }
+
+    .faq-item p {
+      padding-bottom: 13px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      border-top: 1px solid #1a1f2d;
+      padding-top: 10px;
+    }
+
+    /* === FOOTER === */
+    .site-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 4px 0;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links a:hover { color: var(--text); }
+    .footer-links a.link-pink { color: var(--pink); font-weight: 700; }
+
+    /* === LIGHTBOX === */
+    dialog.lightbox {
+      margin: auto;
+      padding: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: 10px;
+      max-width: min(94vw, 1320px);
+      max-height: 92vh;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+    }
+    dialog.lightbox::backdrop { background: rgba(5, 6, 9, 0.86); }
+    dialog.lightbox img {
+      display: block;
+      max-width: 100%;
+      max-height: calc(92vh - 18px);
+      border-radius: 6px;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 1040px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .stat-ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat-slot:nth-child(3) { border-right: none; }
+      .stat-slot:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .bento { grid-template-columns: 1fr; }
+      .guide-split { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .topbar { padding: 10px 14px; flex-wrap: wrap; }
+      .top-nav { order: 3; width: 100%; justify-content: space-between; }
+      .top-nav a { flex: 1; text-align: center; padding: 6px 6px; font-size: 11.5px; }
+      .page { padding: 16px 14px 32px; }
+      .hero-copy { padding: 20px 18px; }
+      .hero-copy h1 { font-size: 28px; }
+      .feature-grid, .changelog-grid, .faq-grid { grid-template-columns: 1fr; }
+      .stat-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-slot { border-right: 1px solid var(--border) !important; border-bottom: 1px solid var(--border); }
+      .stat-slot:nth-child(2n) { border-right: none !important; }
+      .stat-slot:nth-last-child(-n+2) { border-bottom: none; }
+      table.data-table td.col-name { white-space: normal; }
+    }
   </style>
 </head>
-<body class="font-sans antialiased selection:bg-pink/30 selection:text-white">
+<body>
 
-  <div class="max-w-5xl mx-auto px-5 sm:px-8">
-
-    <header class="h-16 border-b border-line flex items-center justify-between gap-6">
-      <a href="#" class="flex items-center gap-2.5 text-ink">
-        <img src="img/dropreaper.png" alt="" class="w-6 h-6 object-contain" onerror="this.style.display='none'" />
-        <span class="font-extrabold tracking-tight text-base">DROP<span class="text-pink">REAPER</span></span>
+  <header class="topbar-wrap">
+    <div class="accent-strip"></div>
+    <div class="topbar">
+      <a href="#" class="brand-lockup">
+        <img src="img/dropreaper.png" alt="DropReaper" class="brand-logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-name"><span class="drop">DROP</span><span class="reaper">REAPER</span></div>
+          <div class="brand-sub">v1.0.0.0 &middot; Twitch &amp; Kick Drop Miner</div>
+        </div>
       </a>
 
-      <nav aria-label="Primary" class="flex items-center gap-5 sm:gap-7 text-sm text-muted">
-        <a href="#features" class="hover:text-ink transition-colors">Features</a>
-        <a href="#setup" class="hover:text-ink transition-colors">Setup</a>
-        <a href="#guide" class="hover:text-ink transition-colors">Guide</a>
-        <a href="#faq" class="hidden sm:inline hover:text-ink transition-colors">FAQ</a>
-        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer" class="text-ink hover:text-pink transition-colors">GitHub</a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#setup">Setup</a>
+        <a href="#guide">Guide</a>
+        <a href="#faq">FAQ</a>
       </nav>
-    </header>
 
-    <main>
-      <section class="pt-14 sm:pt-20 pb-14">
-        <div class="max-w-2xl">
-          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-ink">DropReaper</h1>
-          <p class="mt-4 text-base sm:text-lg text-muted leading-relaxed">
-            A Windows app that watches <span class="text-[#c49bff]">Twitch</span> and <span class="text-kick">Kick</span> streams in the background and farms drops for you. Run multiple accounts at the same time since each one gets its own separate browser profile.
-          </p>
+      <div class="top-actions">
+        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer" class="btn">GitHub</a>
+        <a href="https://github.com/V0idpool/DropReaper/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Download</a>
+      </div>
+    </div>
+  </header>
 
-          <div class="mt-7 flex flex-wrap items-center gap-3">
-            <a href="https://github.com/V0idpool/DropReaper/releases/latest" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center px-5 py-2.5 rounded text-sm font-bold bg-pink text-white hover:brightness-110 transition">
-              Download v1.0.0.0
-            </a>
-            <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center px-5 py-2.5 rounded text-sm font-semibold border border-line text-ink hover:border-muted transition">
-              All Releases
-            </a>
-            <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center justify-center px-3 py-2.5 text-sm text-muted hover:text-ink transition">
-              Need help? DM on Discord
-            </a>
-          </div>
+  <main class="page">
 
-          <p class="mt-4 text-xs text-muted">
-            Windows 10 or 11 (64-bit) &middot; Free &middot; Portable zip, no installer
-          </p>
+    <!-- HERO -->
+    <section class="hero-grid">
+      <div class="panel hero-copy">
+        <div class="hero-tags">
+          <span class="pill pill-pink">v1.0.0.0</span>
+          <span class="pill pill-twitch">Twitch</span>
+          <span class="pill pill-kick">Kick</span>
+          <span class="pill pill-muted">Windows x64</span>
         </div>
 
-        <figure class="mt-10 sm:mt-12 border border-line rounded-md overflow-hidden bg-recessed">
+        <h1>DROP<span class="reaper">REAPER</span></h1>
+        <p class="hero-desc">
+          A Windows app that watches Twitch and Kick streams in the background and farms drops for you. You can run multiple Twitch and Kick accounts at the same time since each account gets its own separate browser profile.
+        </p>
+
+        <div class="hero-cta">
+          <a href="https://github.com/V0idpool/DropReaper/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Download v1.0.0.0</a>
+          <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer" class="btn btn-lg">All Releases</a>
+          <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-lg">Discord</a>
+        </div>
+
+        <div class="hero-meta-grid">
+          <div class="hero-kv">
+            <div class="hero-k">Platform</div>
+            <div class="hero-v">Win 10 / 11</div>
+          </div>
+          <div class="hero-kv">
+            <div class="hero-k">Install</div>
+            <div class="hero-v">Portable Zip</div>
+          </div>
+          <div class="hero-kv">
+            <div class="hero-k">Price</div>
+            <div class="hero-v" style="color: var(--green);">Free</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel hero-shot-panel">
+        <div class="shot-frame" id="open-lightbox" role="button" tabindex="0" aria-label="Open full size screenshot">
           <img
             src="https://github.com/user-attachments/assets/00cac798-77fc-4da1-b6fc-b13aabd64955"
             alt="DropReaper main window showing active Twitch and Kick sessions"
             width="1219"
             height="760"
-            class="w-full h-auto block"
           />
-        </figure>
-      </section>
+        </div>
+        <div class="shot-caption">
+          <span>Active Sessions &middot; Selected Session preview</span>
+          <span>Click screenshot to expand</span>
+        </div>
+      </div>
+    </section>
 
-      <section id="features" class="border-t border-line">
-        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
-          <h2 class="md:col-span-4 text-base font-bold text-ink">Multi-account drop farming</h2>
-          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
-            <p>
-              Sign into as many Twitch and Kick accounts as you want. Each account keeps its own isolated WebView2 browser profile so logins and cookies never collide. Auto-claim completed drops on both platforms, pin a specific campaign to force it first, or turn on <code class="ui">HEAD-Only Mode</code> if you'd rather poll lightweight requests instead of playing a muted 160p stream.
-            </p>
-            <p>
-              You can also keep farming watch time on unlinked campaigns so you don't lose progress while waiting to connect your game account, and choose whether general drops pick top viewers, streamers you follow, or smaller channels.
-            </p>
+    <!-- STAT RIBBON -->
+    <section class="stat-ribbon" aria-label="Quick overview">
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--pink);"></div>
+        <div class="stat-label">Auto-Claim</div>
+        <div class="stat-val" style="color: var(--pink);">Both</div>
+        <div class="stat-sub">Twitch &amp; Kick drops</div>
+      </div>
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--violet);"></div>
+        <div class="stat-label">Multi-Account</div>
+        <div class="stat-val" style="color: var(--violet);">Isolated</div>
+        <div class="stat-sub">Own WebView2 profile</div>
+      </div>
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--green);"></div>
+        <div class="stat-label">Bandwidth</div>
+        <div class="stat-val" style="color: var(--green);">HEAD-Only</div>
+        <div class="stat-sub">Or muted 160p video</div>
+      </div>
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--amber);"></div>
+        <div class="stat-label">Predictions</div>
+        <div class="stat-val" style="color: var(--amber);">Opt-In</div>
+        <div class="stat-sub">With hard point caps</div>
+      </div>
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--cyan);"></div>
+        <div class="stat-label">Stats Report</div>
+        <div class="stat-val" style="color: var(--cyan);">Goop Vault</div>
+        <div class="stat-sub">Charts, CSV &amp; JSON</div>
+      </div>
+      <div class="stat-slot">
+        <div class="stat-bar" style="background: var(--kick);"></div>
+        <div class="stat-label">Discord</div>
+        <div class="stat-val" style="color: var(--kick);">Alerts + RPC</div>
+        <div class="stat-sub">Webhooks &amp; ID detect</div>
+      </div>
+    </section>
+
+    <!-- MAIN BENTO: FEATURES + SETUP -->
+    <section class="bento">
+      <div class="bento-col">
+        <div class="panel anchor" id="features">
+          <div class="panel-head">
+            <div>
+              <h2>What it does</h2>
+              <div class="panel-sub">Set your accounts once and let it sit in the tray</div>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="f-card" style="--accent: var(--violet);">
+              <div class="f-head">
+                <h3>Multi-Account Farming</h3>
+              </div>
+              <p>
+                Run as many Twitch and Kick accounts together as you want. Each gets its own browser profile, auto-claims drops, lets you pin a campaign first, and can run in <code class="ui">HEAD-Only Mode</code> if you want to save bandwidth (Potato Net).
+              </p>
+              <div class="f-pills">
+                <span class="pill pill-twitch">Isolated Profiles</span>
+                <span class="pill pill-green">Auto-Claim</span>
+                <span class="pill pill-cyan">Pin Campaigns</span>
+              </div>
+            </div>
+
+            <div class="f-card" style="--accent: var(--kick);">
+              <div class="f-head">
+                <h3>Idle, Raids &amp; Points</h3>
+              </div>
+              <p>
+                When no drops are active, farm Kick viewer XP, 12-minute Twitch watch streaks, or channel points (+50 chests, +250 raids). Optional dual-channel idle tab closes itself when a real drop starts, plus opt-in prediction auto-betting with safety limits.
+              </p>
+              <div class="f-pills">
+                <span class="pill pill-green">Bonus +50</span>
+                <span class="pill pill-pink">Raid +250</span>
+                <span class="pill pill-amber">Predictions</span>
+              </div>
+            </div>
+
+            <div class="f-card" style="--accent: var(--pink);">
+              <div class="f-head">
+                <h3>Filters, Overrides &amp; Proxies</h3>
+              </div>
+              <p>
+                Search discovered games in <code class="ui">Manage Game Filters...</code>, double-click to add/remove, or switch to blacklist mode. Override settings per account (including custom game filters) and assign <code class="ui">http</code>, <code class="ui">https</code>, <code class="ui">socks4</code>, or <code class="ui">socks5</code> proxies.
+              </p>
+              <div class="f-pills">
+                <span class="pill pill-pink">Game Picker</span>
+                <span class="pill pill-violet">Per-Account</span>
+                <span class="pill pill-cyan">Proxies</span>
+              </div>
+            </div>
+
+            <div class="f-card" style="--accent: var(--cyan);">
+              <div class="f-head">
+                <h3>Discord &amp; Goop Vault</h3>
+              </div>
+              <p>
+                Send webhook alerts to your own Discord server with reward thumbnails, auto-avatar, and a <code class="ui">Detect</code> button for User ID pings. Toggle Rich Presence if you want, and export a local HTML stats report with charts, Goop Vault, and timeline.
+              </p>
+              <div class="f-pills">
+                <span class="pill pill-violet">Webhooks</span>
+                <span class="pill pill-cyan">Rich Presence</span>
+                <span class="pill pill-green">CSV / JSON</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
-          <h2 class="md:col-span-4 text-base font-bold text-ink">Idle farming, raids &amp; points</h2>
-          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
-            <p>
-              When an account doesn't have active drops, it can switch to Kick viewer XP/level farming, Twitch 12-minute watch streaks, or channel point farming with automatic +50 bonus chest clicks. Pull in your live followed channels and order your favorites (or ignore channels you don't want watched) inside <code class="ui">Manage Channels...</code>.
-            </p>
-            <p>
-              Inside <code class="ui">Points &amp; Raids...</code> you can stay through Twitch raids for the +250 bonus, open a second hidden tab when idle to farm two channels at once (closes itself as soon as a real drop starts), and optionally turn on prediction auto-betting. Predictions are off by default, can stick to majority odds (&ge; 55%), and enforce max bet, minimum point reserve, and daily risk limits (default: 250 max bet, 2,000 reserve, 1,000/day).
-            </p>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>New in v1.0.0.0</h2>
+              <div class="panel-sub">Quick rundown of what changed since v0.9a</div>
+            </div>
+            <span class="pill pill-pink">Latest</span>
+          </div>
+
+          <div class="changelog-grid">
+            <div class="cl-item"><span class="cl-dot" style="background: var(--violet);"></span><span>Discord webhook alerts, <code class="ui">Detect</code> User ID button, auto avatar, and non-pinging new campaign posts.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--pink);"></span><span>Optional Discord Rich Presence (off by default). Hides Twitch/Kick usernames and clears on pause or exit.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--cyan);"></span><span>Local claim history, <code class="ui">Today:</code> Dashboard counter, and the HTML stats report with Goop Vault.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--green);"></span><span>Replaced comma-separated slug boxes with the searchable <code class="ui">Manage Game Filters...</code> picker.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--amber);"></span><span>Watch-only farming for unlinked campaigns plus general drop streamer preference.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--violet);"></span><span><code class="ui">Points &amp; Raids...</code> menu: +250 raids, dual-channel idle tab, and opt-in predictions with limits.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--cyan);"></span><span>Per-account settings overrides, custom proxy support, saved window/columns, and JSON config backup.</span></div>
+            <div class="cl-item"><span class="cl-dot" style="background: var(--kick);"></span><span>Fixed Kick re-mining finished drops after restart, stuck 100% / 0% bars, and empty <code class="ui">()</code> timers.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-col">
+        <div class="panel anchor" id="setup">
+          <div class="panel-head">
+            <div>
+              <h2>Setup</h2>
+              <div class="panel-sub">Four steps to start farming</div>
+            </div>
+          </div>
+
+          <div class="tl-list">
+            <div class="tl-row" style="--ev-col: var(--pink);">
+              <div class="tl-step">Step 1</div>
+              <div class="tl-text">
+                Download the release zip and extract it somewhere like your Desktop. <strong>Don't</strong> put it inside <code class="ui">Program Files</code> so Windows doesn't fight it over permissions.
+              </div>
+            </div>
+            <div class="tl-row" style="--ev-col: var(--violet);">
+              <div class="tl-step">Step 2</div>
+              <div class="tl-text">
+                Run <code class="ui">DropReaper.exe</code>. SmartScreen will probably pop up since I don't pay for a code-signing cert. Click <code class="ui">More info</code> then <code class="ui">Run anyway</code>.
+              </div>
+            </div>
+            <div class="tl-row" style="--ev-col: var(--cyan);">
+              <div class="tl-step">Step 3</div>
+              <div class="tl-text">
+                Click <code class="ui">+ Twitch Account</code> or <code class="ui">+ Kick Account</code> on the Dashboard (or Accounts tab).
+              </div>
+            </div>
+            <div class="tl-row" style="--ev-col: var(--green);">
+              <div class="tl-step">Step 4</div>
+              <div class="tl-text">
+                Log in through the popup window. Once connected, DropReaper loads your active campaigns and starts farming automatically.
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 border-b border-line">
-          <h2 class="md:col-span-4 text-base font-bold text-ink">Filters, overrides &amp; proxies</h2>
-          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
-            <p>
-              Pick which games to farm using the searchable <code class="ui">Manage Game Filters...</code> window. Double-click discovered games to move them over, add games manually by name or slug, or flip on <code class="ui">Exclude Mode (Blacklist)</code> to farm everything except the games you list.
-            </p>
-            <p>
-              Need one account to behave differently? Open <code class="ui">Settings...</code> on the Accounts tab to override global options, give it its own game filter, or assign a custom <code class="ui">http://</code>, <code class="ui">https://</code>, <code class="ui">socks4://</code>, or <code class="ui">socks5://</code> proxy.
-            </p>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>What you need</h2>
+              <div class="panel-sub">System requirements</div>
+            </div>
           </div>
-        </div>
 
-        <div class="py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8">
-          <h2 class="md:col-span-4 text-base font-bold text-ink">Discord alerts, RPC &amp; stats</h2>
-          <div class="md:col-span-8 text-sm text-muted leading-relaxed space-y-2">
-            <p>
-              Hook up a Discord webhook from your own server for claimed drops (with reward thumbnails), ready-to-claim drops, expired sessions, and new campaigns going live. DropReaper sets its logo as the webhook avatar automatically, supports optional User ID pings with a <code class="ui">Detect</code> button for the Discord desktop app, and keeps new campaign posts silent so they don't ping you.
-            </p>
-            <p>
-              There's also optional Discord Rich Presence (off by default, never displays your Twitch or Kick usernames), a local HTML stats report with charts, loot gallery, activity timeline, and CSV/JSON export, saved window size and column widths, and one-click JSON config backup.
-            </p>
+          <div class="req-stack">
+            <div class="req-row">
+              <span class="req-name">Windows 10 or 11</span>
+              <span class="req-note">64-bit (x64)</span>
+            </div>
+            <div class="req-row">
+              <span class="req-name">Edge WebView2</span>
+              <span class="req-note">Built into Win 11</span>
+            </div>
+            <div class="req-row">
+              <span class="req-name">.NET 10 Desktop</span>
+              <span class="req-note">Framework-dependent only</span>
+            </div>
           </div>
-        </div>
-      </section>
 
-      <section id="setup" class="py-14 border-t border-line grid grid-cols-1 md:grid-cols-12 gap-10">
-        <div class="md:col-span-7">
-          <h2 class="text-xl font-bold text-ink">Setup</h2>
-          <ol class="mt-5 space-y-3.5 text-sm text-muted leading-relaxed list-decimal list-outside pl-5">
-            <li>
-              Download the release zip and extract it somewhere like your Desktop. Don't put it inside <code class="ui">Program Files</code> so Windows doesn't fight it over permissions.
-            </li>
-            <li>
-              Run <code class="ui">DropReaper.exe</code>. Windows SmartScreen will probably pop up the first time since I don't pay for a code-signing cert. Click <code class="ui">More info</code> and then <code class="ui">Run anyway</code>.
-            </li>
-            <li>
-              Click <code class="ui">+ Twitch Account</code> or <code class="ui">+ Kick Account</code> on the Dashboard (or on the Accounts tab).
-            </li>
-            <li>
-              Log in through the popup window. Once it connects, DropReaper loads your active campaigns and starts farming automatically.
-            </li>
-          </ol>
-        </div>
-
-        <div class="md:col-span-5 md:border-l md:border-line md:pl-8">
-          <h3 class="text-base font-bold text-ink">What you need</h3>
-          <ul class="mt-4 space-y-2.5 text-sm text-muted list-disc list-outside pl-5">
-            <li>Windows 10 or 11 (64-bit)</li>
-            <li>Microsoft Edge WebView2 Runtime (already on Windows 11, usually already on Windows 10)</li>
-            <li>.NET 10 Desktop Runtime (only needed if you grabbed a non-self-contained build)</li>
-          </ul>
-          <p class="mt-5 text-xs text-muted leading-relaxed">
-            Settings, logs, history, and per-account browser profiles are all stored locally. Nothing gets sent to any server except Twitch, Kick, and whatever Discord webhook you configure yourself.
+          <p class="privacy-note">
+            Settings, logs, history, and browser profiles stay local on your PC. Nothing is sent anywhere except Twitch, Kick, and whatever Discord webhook you add yourself.
           </p>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="guide" class="py-14 border-t border-line">
-        <h2 class="text-xl font-bold text-ink">How to use it</h2>
-
-        <div role="tablist" aria-label="App sections" class="mt-6 flex gap-6 border-b border-line overflow-x-auto">
-          <button type="button" role="tab" class="guide-tab" aria-selected="true" aria-controls="panel-dashboard" id="tab-dashboard">Dashboard</button>
-          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-accounts" id="tab-accounts">Accounts</button>
-          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-campaigns" id="tab-campaigns">Campaigns</button>
-          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-settings" id="tab-settings">Settings</button>
-          <button type="button" role="tab" class="guide-tab" aria-selected="false" aria-controls="panel-logs" id="tab-logs">Logs &amp; Tray</button>
+    <!-- HOW TO USE IT (TABBED) -->
+    <section class="panel anchor" id="guide">
+      <div class="panel-head wrap">
+        <div>
+          <h2>How to use it</h2>
+          <div class="panel-sub">Pick a tab to see what's in each section of the app</div>
         </div>
 
-        <div id="panel-dashboard" role="tabpanel" aria-labelledby="tab-dashboard" class="pt-7 text-sm text-muted leading-relaxed space-y-4">
-          <p>
-            The three cards at the top show how many accounts are mining, how many active campaigns are tracked, and whether you're running in <code class="ui">160p Muted Video</code> or <code class="ui">HEAD-Only Mode</code>. Clicking any of them jumps straight to that tab.
-          </p>
-          <p>
-            Right above <code class="ui">Active Sessions</code> you've got the quick add buttons, <code class="ui">Stats Report</code>, and a live <code class="ui">Today:</code> counter showing drops claimed, bonus/raid points, watch streaks, and Kick level-ups for today. Click any account row to see the drop preview and progress bars in <code class="ui">Selected Session</code> at the bottom (or your Kick level / watch streak / channel points progress when idle).
-          </p>
-          <div>
-            <p class="text-ink font-semibold mb-2">Right-click any row in Active Sessions to:</p>
-            <ul class="list-disc list-outside pl-5 space-y-1">
-              <li>Open the stream in your browser (if dual-channel idle farming is running, it opens both)</li>
+        <div class="mode-switch" id="guide-tabs" role="tablist">
+          <button type="button" class="mode-btn active" role="tab" aria-selected="true" data-tab="dashboard">Dashboard</button>
+          <button type="button" class="mode-btn" role="tab" aria-selected="false" data-tab="accounts">Accounts</button>
+          <button type="button" class="mode-btn" role="tab" aria-selected="false" data-tab="campaigns">Campaigns</button>
+          <button type="button" class="mode-btn" role="tab" aria-selected="false" data-tab="settings">Settings</button>
+          <button type="button" class="mode-btn" role="tab" aria-selected="false" data-tab="logs">Logs &amp; Tray</button>
+        </div>
+      </div>
+
+      <!-- Dashboard -->
+      <div class="guide-panel active" data-gpanel="dashboard">
+        <div class="guide-split">
+          <div class="guide-box">
+            <h3>Overview</h3>
+            <p>
+              The three boxes at the top show how many accounts are mining, how many active campaigns are tracked, and whether you're running in <code class="ui">160p Muted Video</code> or <code class="ui">HEAD-Only Mode</code>. Clicking any of them jumps straight to its tab.
+            </p>
+            <p>
+              Right above <code class="ui">Active Sessions</code> you've got the quick add buttons, <code class="ui">Stats Report</code>, and a live <code class="ui">Today:</code> counter showing drops, bonus/raid points, watch streaks, and Kick level-ups for today. Click any account row to see the drop image and progress bars in <code class="ui">Selected Session</code> at the bottom (or your Kick level / watch streak / points progress when idle).
+            </p>
+          </div>
+          <div class="guide-box">
+            <h3>Right-click Active Sessions</h3>
+            <ul class="guide-list">
+              <li>Open the stream in your browser (opens both if dual-channel idle farming is running)</li>
               <li>Copy the channel name</li>
               <li>Jump straight to that account's campaigns</li>
               <li>Reload drops for that account</li>
@@ -247,263 +1127,252 @@
             </ul>
           </div>
         </div>
+      </div>
 
-        <div id="panel-accounts" role="tabpanel" aria-labelledby="tab-accounts" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
-          <p>
-            Manage your saved Twitch and Kick logins here. Pick an account to sign back in, enable or disable it, reload its drops, open its <code class="ui">Settings...</code>, or remove it. Right-click gives you the same options plus <code class="ui">Open Profile Folder</code> to jump straight to it in Explorer.
-          </p>
-          <p>
-            Clicking <code class="ui">Settings...</code> opens per-account overrides. Every setting defaults to <code class="ui">Use Global</code> until you change it: Auto-Claim, HEAD-Only Mode, Prioritize Badges, Campaign Priority, and Kick Level Farming (Kick only). You can also toggle <code class="ui">Override Global Game Filter for This Account</code> to open the same game picker locked to that account's platform.
-          </p>
-          <p>
-            For proxies, enter <code class="ui">http://</code>, <code class="ui">https://</code>, <code class="ui">socks4://</code>, or <code class="ui">socks5://</code>. Saving a new proxy restarts that account's background browser automatically (if WebView2 holds a lock on the profile folder, just restart DropReaper). Note: inline <code class="ui">user:pass@</code> proxies don't work directly with WebView2 flags, so stick to an IP-whitelisted or local proxy.
-          </p>
-          <p>
-            The <code class="ui">Proxy</code> column shows <code class="ui">Direct</code> or the active proxy URL, and the bottom hint shows the profile folder path plus whether custom overrides are active.
-          </p>
+      <!-- Accounts -->
+      <div class="guide-panel" data-gpanel="accounts">
+        <div class="guide-split">
+          <div class="guide-box">
+            <h3>Managing logins &amp; overrides</h3>
+            <p>
+              Pick an account from the list to sign back in, enable or disable it, reload its drops, open its <code class="ui">Settings...</code>, or remove it. Right-click also includes <code class="ui">Open Profile Folder</code> to jump straight to it in Explorer.
+            </p>
+            <p>
+              Inside <code class="ui">Settings...</code>, every option defaults to <code class="ui">Use Global</code> until you change it (Auto-Claim, HEAD-Only Mode, Prioritize Badges, Campaign Priority, and Kick Level Farming for Kick accounts). Toggle <code class="ui">Override Global Game Filter for This Account</code> to open the same game picker locked to that account's platform.
+            </p>
+          </div>
+          <div class="guide-box">
+            <h3>Custom proxies</h3>
+            <p>
+              You can assign <code class="ui">http://</code>, <code class="ui">https://</code>, <code class="ui">socks4://</code>, or <code class="ui">socks5://</code> to any account. Saving a new proxy restarts that account's background browser automatically (if WebView2 holds a lock on the profile folder, restart DropReaper).
+            </p>
+            <p>
+              The <code class="ui">Proxy</code> column shows <code class="ui">Direct</code> or the active URL, and the bottom hint shows the profile folder path plus whether custom overrides are active.
+            </p>
+            <p style="color: var(--amber);">
+              Note: inline <code class="ui">user:pass@</code> proxies don't work directly with WebView2 flags, so stick to an IP-whitelisted or local proxy.
+            </p>
+          </div>
         </div>
+      </div>
 
-        <div id="panel-campaigns" role="tabpanel" aria-labelledby="tab-campaigns" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
-          <p>
-            Pick an account from the dropdown at the top to see all of its campaigns. Leave <code class="ui">Hide Completed</code> checked if you don't want finished campaigns clogging up the list. Click a campaign to load its rewards below, and click any reward for a bigger preview and watch time on the right.
-          </p>
-          <p>
-            Campaign states show as <code class="ui">MINING</code>, <code class="ui">PINNED</code>, <code class="ui">QUEUED</code>, <code class="ui">READY TO CLAIM</code>, <code class="ui">COMPLETED</code>, <code class="ui">LINK NEEDED</code>, or <code class="ui">LINK TO CLAIM</code> (when unlinked watch-only farming finishes a drop). Select any campaign and hit <code class="ui">Pin &amp; Mine Selected</code> to force it to the front until you click <code class="ui">Clear Pin</code>.
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-1">
-            <div>
-              <p class="text-ink font-semibold mb-2">Right-click a campaign:</p>
-              <ul class="list-disc list-outside pl-5 space-y-1">
-                <li>Pin or unpin it</li>
-                <li>Add the game slug to your whitelist or blocklist</li>
-                <li>Copy the game slug</li>
-                <li>Open the Twitch or Kick drops page</li>
-              </ul>
+      <!-- Campaigns -->
+      <div class="guide-panel" data-gpanel="campaigns">
+        <div class="guide-split">
+          <div class="guide-box">
+            <h3>Queue &amp; pinning</h3>
+            <p>
+              Pick an account from the dropdown at the top to see all of its campaigns. Leave <code class="ui">Hide Completed</code> checked to keep finished ones out of the way. Click a campaign to load its rewards below, and click any reward for a bigger preview and watch time on the right.
+            </p>
+            <p>
+              Select a campaign and hit <code class="ui">Pin &amp; Mine Selected</code> to force it first until you click <code class="ui">Clear Pin</code>. Click any column header to sort, and drag dividers to resize (column widths save on exit).
+            </p>
+            <div class="state-pills">
+              <span class="pill pill-green">MINING</span>
+              <span class="pill pill-pink">PINNED</span>
+              <span class="pill pill-muted">QUEUED</span>
+              <span class="pill pill-cyan">READY TO CLAIM</span>
+              <span class="pill pill-amber">LINK TO CLAIM</span>
+              <span class="pill pill-amber">LINK NEEDED</span>
+              <span class="pill pill-muted">COMPLETED</span>
             </div>
-            <div>
-              <p class="text-ink font-semibold mb-2">Right-click a reward:</p>
-              <ul class="list-disc list-outside pl-5 space-y-1">
-                <li>Copy the reward name</li>
-                <li>Open your drops inventory in your browser</li>
-              </ul>
-            </div>
           </div>
-          <p class="text-xs text-muted">
-            Tip: click any column header to sort, and drag column dividers to resize. Column widths are saved across restarts.
-          </p>
-        </div>
-
-        <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-8">
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">Mining &amp; Bandwidth</h3>
-            <dl class="divide-y divide-line border-t border-b border-line">
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Auto-Claim Completed Drops</dt>
-                <dd class="sm:col-span-7">Claims drops automatically as soon as they finish on both Twitch and Kick. (On by default.)</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">HEAD-Only Mode (Low Bandwidth)</dt>
-                <dd class="sm:col-span-7">Uses lightweight polling instead of playing a muted 160p stream. Good if you want to save bandwidth (Potato Net).</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Prioritize Badge Campaigns</dt>
-                <dd class="sm:col-span-7">Farms chat badge drops before normal item drops.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Kick Level Farming</dt>
-                <dd class="sm:col-span-7">Enables Kick viewer XP/level farming when idle.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Claim Twitch Bonus Points (+50)</dt>
-                <dd class="sm:col-span-7">Clicks the +50 channel points bonus chest on Twitch while watching. (On by default.)</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Twitch Watch Streaks (When Idle)</dt>
-                <dd class="sm:col-span-7">Watches channels for 12 minutes each to build watch streaks when you don't have active Twitch drops.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Farm Followed Streamers (When Idle)</dt>
-                <dd class="sm:col-span-7">Pulls your live followed Twitch and Kick channels when idle so you're farming on streamers you actually watch.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Farm Unlinked Campaigns (Watch Only)</dt>
-                <dd class="sm:col-span-7">Keeps watching <code class="ui">LINK NEEDED</code> campaigns so you can link your game account later before they expire. Won't try to auto-claim them.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Campaign Priority</dt>
-                <dd class="sm:col-span-7">How campaigns get picked when nothing is pinned: Availability Then Progress, Ending Soonest, Least Time To Next Reward, or Highest Completion.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">General Drop Streamers</dt>
-                <dd class="sm:col-span-7">How channels get picked for general drops: Top Viewers (Default), Prefer Followed, or Smaller Streamers.</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">System &amp; Notifications</h3>
-            <dl class="divide-y divide-line border-t border-b border-line">
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Start with Windows</dt>
-                <dd class="sm:col-span-7">Launches DropReaper when Windows boots.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Start Minimized to Tray</dt>
-                <dd class="sm:col-span-7">Keeps the window hidden in the system tray on startup (requires Start with Windows).</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Notify on Auto-Claim</dt>
-                <dd class="sm:col-span-7">Shows a tray popup whenever a drop gets auto-claimed.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Notify When Ready (Manual Claim)</dt>
-                <dd class="sm:col-span-7">Shows a tray popup when a drop hits 100% and needs to be claimed manually.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Debug Logging</dt>
-                <dd class="sm:col-span-7">Turns on extra log output if something acts up.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Discord Rich Presence</dt>
-                <dd class="sm:col-span-7">Off by default (needs the Discord desktop app). Shows your current game, drop, and account count without showing your Twitch or Kick usernames. Switches to today's drop count when idle, and clears when you pause or close the app.</dd>
-              </div>
-            </dl>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-ink mb-3">Filters, Alerts &amp; Reports</h3>
-            <dl class="divide-y divide-line border-t border-b border-line">
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Manage Game Filters...</dt>
-                <dd class="sm:col-span-7">Search discovered Twitch or Kick games, double-click to add/remove, or type a name or slug manually. Blank allows everything. Check <code class="ui">Exclude Mode (Blacklist)</code> to invert it.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Manage Channels...</dt>
-                <dd class="sm:col-span-7">Click <code class="ui">Load Followed</code> for a connected account, reorder your priority queue top-to-bottom, ignore channels, or paste a channel name/URL manually.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Discord Webhook...</dt>
-                <dd class="sm:col-span-7">Paste a webhook URL from your own Discord channel and pick which alerts to send. Paste your 17–20 digit User ID or click <code class="ui">Detect</code> to grab it from Discord desktop. <code class="ui">Only @ Ping on Ready to Claim / Session Expired</code> is on by default, and new campaign alerts never ping even if you turn it off.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Open Stats Report</dt>
-                <dd class="sm:col-span-7">Generates a local HTML report split into four views: Overview, Loot Vault (cards or table, badges-only toggle), Activity Feed (bonus chests, raids, predictions, streaks, Kick levels), and Accounts &amp; Games. Includes live filters, Discord summary copy, Print/PDF, and CSV/JSON export.</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Points &amp; Raids...</dt>
-                <dd class="sm:col-span-7">Stay through Twitch raids (+250, on by default), dual-channel idle farming (off by default), and opt-in prediction auto-betting with safety caps (majority odds &ge; 55%, max bet, min reserve, max daily risk per account; skips if your balance can't be verified).</dd>
-              </div>
-              <div class="py-2.5 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4">
-                <dt class="sm:col-span-5 text-ink font-medium">Config Backup</dt>
-                <dd class="sm:col-span-7"><code class="ui">Export...</code> and <code class="ui">Import...</code> save or restore settings, filters, priority channels, window size/columns, and webhook config as JSON. Logins, cookies, browser profiles, and per-account proxies are never included.</dd>
-              </div>
-            </dl>
-          </div>
-        </div>
-
-        <div id="panel-logs" role="tabpanel" aria-labelledby="tab-logs" hidden class="pt-7 text-sm text-muted leading-relaxed space-y-4">
-          <p>
-            The <code class="ui">Logs</code> tab shows live miner output with color coding for Twitch, Kick, warnings, and errors. Use the top buttons or right-click inside the log window to copy all logs, clear them, or open the logs folder on disk.
-          </p>
-          <div>
-            <p class="text-ink font-semibold mb-2">Bottom of the sidebar:</p>
-            <ul class="list-disc list-outside pl-5 space-y-1">
-              <li><code class="ui">Pause Mining</code> / <code class="ui">Resume Mining</code> — pauses or resumes every account at once.</li>
-              <li><code class="ui">Refresh Drops</code> — forces a drop refresh across all connected accounts.</li>
-              <li><code class="ui">Minimize to Tray</code> — hides DropReaper to the system tray while it keeps farming.</li>
+          <div class="guide-box">
+            <h3>Right-click menus</h3>
+            <p style="color: var(--text); font-weight: 700;">On a campaign:</p>
+            <ul class="guide-list">
+              <li>Pin or unpin it</li>
+              <li>Add the game slug straight to your whitelist or blocklist</li>
+              <li>Copy the game slug</li>
+              <li>Open the Twitch or Kick drops page</li>
+            </ul>
+            <p style="color: var(--text); font-weight: 700; margin-top: 4px;">On a reward:</p>
+            <ul class="guide-list">
+              <li>Copy the reward name</li>
+              <li>Open your drops inventory in your browser</li>
             </ul>
           </div>
-          <p>
-            Double-click the tray icon to bring the window back up, or right-click it to open DropReaper, refresh all drops, open the stats report, check for updates, or exit. Clicking the X button asks whether to minimize or close the app completely. Window size and position are saved automatically on exit.
-          </p>
         </div>
-      </section>
+      </div>
 
-      <section id="faq" class="py-14 border-t border-line">
-        <h2 class="text-xl font-bold text-ink">FAQ</h2>
-
-        <div class="mt-5 divide-y divide-line border-t border-b border-line text-sm">
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
-              <span>Why did Windows SmartScreen warn me?</span>
-              <span class="faq-mark font-mono text-muted shrink-0"></span>
-            </summary>
-            <p class="mt-2.5 text-muted leading-relaxed">
-              I don't pay for an EV code-signing certificate, so Windows flags new unsigned executables by default. Click <code class="ui">More info</code> and then <code class="ui">Run anyway</code>.
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
-              <span>Why shouldn't I put it in Program Files?</span>
-              <span class="faq-mark font-mono text-muted shrink-0"></span>
-            </summary>
-            <p class="mt-2.5 text-muted leading-relaxed">
-              Windows locks down write access inside <code class="ui">Program Files</code> unless an app runs as Administrator. Extracting to your Desktop, Documents, or a games folder avoids permission errors.
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
-              <span>Is it safe to share my Discord webhook URL or exported config?</span>
-              <span class="faq-mark font-mono text-muted shrink-0"></span>
-            </summary>
-            <p class="mt-2.5 text-muted leading-relaxed">
-              No. Treat a Discord webhook URL like a password for that channel—make your own in a private server and don't hand it out. If you have a webhook set, keep your exported config JSON private too since the URL is saved inside it (your Twitch/Kick logins, cookies, and proxies are not included).
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
-              <span>Why isn't Discord Rich Presence or the Detect button working?</span>
-              <span class="faq-mark font-mono text-muted shrink-0"></span>
-            </summary>
-            <p class="mt-2.5 text-muted leading-relaxed">
-              Both talk to the local Discord desktop app. If you only use Discord in a browser or Discord is closed, Rich Presence won't show and you'll need to paste your 17–20 digit User ID manually. Also note that Discord hides profile link buttons from your own view, and if Discord is running as Administrator while DropReaper isn't, Windows blocks the connection.
-            </p>
-          </details>
-
-          <details class="py-4 group">
-            <summary class="flex items-center justify-between gap-4 font-semibold text-ink">
-              <span>Can I use a proxy with a username and password?</span>
-              <span class="faq-mark font-mono text-muted shrink-0"></span>
-            </summary>
-            <p class="mt-2.5 text-muted leading-relaxed">
-              WebView2 doesn't support inline <code class="ui">user:pass@</code> credentials in its proxy flag directly, so use an IP-whitelisted proxy or a local proxy forwarder.
-            </p>
-          </details>
+      <!-- Settings -->
+      <div class="guide-panel" data-gpanel="settings">
+        <div class="event-chips" id="settings-filter">
+          <button type="button" class="echip active" data-scat="all">All</button>
+          <button type="button" class="echip" data-scat="mining">Mining &amp; Bandwidth</button>
+          <button type="button" class="echip" data-scat="system">System &amp; Notifications</button>
+          <button type="button" class="echip" data-scat="tools">Filters, Alerts &amp; Reports</button>
         </div>
-      </section>
 
-    </main>
+        <div class="table-wrap">
+          <table class="data-table" id="settings-table">
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>Default</th>
+                <th>What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="mining"><td class="col-name">Auto-Claim Completed Drops</td><td><span class="pill pill-green">On</span></td><td class="col-desc">Claims drops automatically as soon as they finish on both Twitch and Kick.</td></tr>
+              <tr data-cat="mining"><td class="col-name">HEAD-Only Mode (Low Bandwidth)</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Uses lightweight polling instead of playing a muted 160p stream. Good for saving bandwidth (Potato Net).</td></tr>
+              <tr data-cat="mining"><td class="col-name">Prioritize Badge Campaigns</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Farms chat badge drops before normal item drops.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Kick Level Farming</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Enables Kick viewer XP/level farming when idle.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Claim Twitch Bonus Points (+50)</td><td><span class="pill pill-green">On</span></td><td class="col-desc">Automatically clicks the +50 channel points bonus chest on Twitch while watching.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Twitch Watch Streaks (When Idle)</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Watches channels for 12 minutes each to build watch streaks when you don't have active Twitch drops.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Farm Followed Streamers (When Idle)</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Pulls your live followed Twitch and Kick channels when idle so you're farming on streamers you actually watch.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Farm Unlinked Campaigns (Watch Only)</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Keeps watching <code class="ui">LINK NEEDED</code> campaigns so you can link your game account later before they expire. Won't auto-claim them.</td></tr>
+              <tr data-cat="mining"><td class="col-name">Campaign Priority</td><td><span class="pill pill-cyan">Dropdown</span></td><td class="col-desc">Availability Then Progress, Ending Soonest, Least Time To Next Reward, or Highest Completion.</td></tr>
+              <tr data-cat="mining"><td class="col-name">General Drop Streamers</td><td><span class="pill pill-cyan">Dropdown</span></td><td class="col-desc">Top Viewers (Default), Prefer Followed, or Smaller Streamers.</td></tr>
 
-    <footer class="py-8 border-t border-line flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
-      <div>DropReaper &middot; <a href="https://voidtechstudios.us/" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Void Tech Studios</a></div>
-      <div class="flex flex-wrap items-center gap-5">
-        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">GitHub</a>
-        <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Releases</a>
-        <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">Discord</a>
-        <a href="https://buymeacoffee.com/rustforgedev" target="_blank" rel="noopener noreferrer" class="text-pink hover:underline">Buy Me a Coffee</a>
+              <tr data-cat="system"><td class="col-name">Start with Windows</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Launches DropReaper when Windows boots.</td></tr>
+              <tr data-cat="system"><td class="col-name">Start Minimized to Tray</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Keeps the window hidden in the system tray on startup (requires Start with Windows).</td></tr>
+              <tr data-cat="system"><td class="col-name">Notify on Auto-Claim</td><td><span class="pill pill-green">On</span></td><td class="col-desc">Shows a tray popup whenever a drop gets auto-claimed.</td></tr>
+              <tr data-cat="system"><td class="col-name">Notify When Ready (Manual Claim)</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Shows a tray popup when a drop hits 100% and needs to be claimed manually.</td></tr>
+              <tr data-cat="system"><td class="col-name">Debug Logging</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Turns on extra log output if something acts up.</td></tr>
+              <tr data-cat="system"><td class="col-name">Discord Rich Presence</td><td><span class="pill pill-muted">Off</span></td><td class="col-desc">Needs Discord desktop running. Shows your current game, drop, and account count without showing Twitch/Kick usernames. Switches to today's drop count when idle, and clears on pause or close.</td></tr>
+
+              <tr data-cat="tools"><td class="col-name">Manage Game Filters...</td><td><span class="pill pill-violet">Window</span></td><td class="col-desc">Search discovered games, double-click to add/remove, or add by name/slug. Blank allows everything. Check <code class="ui">Exclude Mode (Blacklist)</code> to invert it.</td></tr>
+              <tr data-cat="tools"><td class="col-name">Manage Channels...</td><td><span class="pill pill-violet">Window</span></td><td class="col-desc">Click <code class="ui">Load Followed</code> for a connected account, reorder your priority queue top-to-bottom, ignore channels, or paste a channel name/URL manually.</td></tr>
+              <tr data-cat="tools"><td class="col-name">Discord Webhook...</td><td><span class="pill pill-violet">Window</span></td><td class="col-desc">Paste a webhook URL from your own Discord channel and pick alerts. Paste your 17-20 digit User ID or click <code class="ui">Detect</code>. <code class="ui">Only @ Ping on Ready to Claim / Session Expired</code> is on by default, and new campaign alerts never ping.</td></tr>
+              <tr data-cat="tools"><td class="col-name">Open Stats Report</td><td><span class="pill pill-violet">HTML</span></td><td class="col-desc">Generates a local report with four views: Overview, Goop Vault (cards/table, badges-only toggle), Activity Feed (bonus chests, raids, predictions, streaks, Kick levels), and Accounts &amp; Games. Includes live filters, Discord summary copy, Print/PDF, and CSV/JSON export.</td></tr>
+              <tr data-cat="tools"><td class="col-name">Points &amp; Raids...</td><td><span class="pill pill-violet">Window</span></td><td class="col-desc">Twitch raids (+250, on by default), dual-channel idle farming (off), and opt-in prediction auto-betting with safety caps (majority odds &ge; 55%, default 250 max bet, 2,000 min reserve, 1,000 daily risk cap; skips if balance can't be verified).</td></tr>
+              <tr data-cat="tools"><td class="col-name">Config Backup</td><td><span class="pill pill-violet">JSON</span></td><td class="col-desc"><code class="ui">Export...</code> and <code class="ui">Import...</code> back up settings, filters, priority channels, window size/columns, and webhook config. Logins, cookies, browser profiles, and per-account proxies aren't included.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logs & Tray -->
+      <div class="guide-panel" data-gpanel="logs">
+        <div class="guide-split">
+          <div class="guide-box">
+            <h3>Logs &amp; sidebar</h3>
+            <p>
+              The <code class="ui">Logs</code> tab shows live miner output with color coding for Twitch, Kick, warnings, and errors. Use the top buttons or right-click inside the log window to copy all logs, clear them, or open the logs folder on disk.
+            </p>
+            <ul class="guide-list">
+              <li><code class="ui">Pause Mining</code> / <code class="ui">Resume Mining</code> | pauses or resumes every account at once.</li>
+              <li><code class="ui">Refresh Drops</code> | forces a drop refresh across all connected accounts.</li>
+              <li><code class="ui">Minimize to Tray</code> | hides DropReaper while it keeps farming.</li>
+            </ul>
+          </div>
+          <div class="guide-box">
+            <h3>System tray &amp; closing</h3>
+            <p>
+              Double-click the tray icon to bring the window back up, or right-click it to open DropReaper, refresh all drops, open the stats report, check for updates, or exit.
+            </p>
+            <p>
+              Clicking the X button asks whether you want to minimize or close the app completely. Window size, position, and column widths are saved automatically when you exit.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="panel anchor" id="faq">
+      <div class="panel-head">
+        <div>
+          <h2>FAQ</h2>
+          <div class="panel-sub">Common questions</div>
+        </div>
+      </div>
+
+      <div class="faq-grid">
+        <details class="faq-item">
+          <summary><span>Why did Windows SmartScreen warn me?</span><span class="faq-mark"></span></summary>
+          <p>I don't pay for a code-signing certificate, so Windows flags new unsigned executables by default. Click <code class="ui">More info</code> and then <code class="ui">Run anyway</code>.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><span>Why shouldn't I put it in Program Files?</span><span class="faq-mark"></span></summary>
+          <p>Windows blocks apps from writing inside <code class="ui">Program Files</code> unless they run as Administrator. Extracting to your Desktop, Documents, or a games folder avoids permission issues.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><span>Can I share my webhook URL or exported config?</span><span class="faq-mark"></span></summary>
+          <p>No. Treat a Discord webhook URL like a password for that channel. Make your own in a private server and keep exported config JSON files to yourself if you have a webhook set (your Twitch/Kick logins, cookies, and proxies are not included).</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><span>Why isn't Rich Presence or Detect working?</span><span class="faq-mark"></span></summary>
+          <p>Both talk to the local Discord desktop app. If you only use Discord in a browser or it's closed, Rich Presence won't show and you'll need to paste your 17-20 digit User ID manually. Also, Windows blocks the pipe if Discord runs as Administrator while DropReaper doesn't, and Discord hides profile buttons from your own view.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><span>Can I use a proxy with a username and password?</span><span class="faq-mark"></span></summary>
+          <p>WebView2 doesn't support inline <code class="ui">user:pass@</code> credentials in its proxy flag directly, so use an IP-whitelisted proxy or a local proxy forwarder.</p>
+        </details>
+
+        <details class="faq-item">
+          <summary><span>Need help with something else?</span><span class="faq-mark"></span></summary>
+          <p>Feel free to ping me or DM me on <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer" style="color: var(--pink); font-weight: 700;">Discord</a>, or open an issue on GitHub.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>DropReaper &middot; <a href="https://voidtechstudios.us/" target="_blank" rel="noopener noreferrer">Void Tech Studios</a></div>
+      <div class="footer-links">
+        <a href="https://github.com/V0idpool/DropReaper" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/V0idpool/DropReaper/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://discord.com/users/152639779584999434" target="_blank" rel="noopener noreferrer">Discord</a>
+        <a href="https://buymeacoffee.com/rustforgedev" target="_blank" rel="noopener noreferrer" class="link-pink">Buy Me a Coffee</a>
       </div>
     </footer>
 
-  </div>
+  </main>
+
+  <dialog class="lightbox" id="lightbox">
+    <img src="https://github.com/user-attachments/assets/00cac798-77fc-4da1-b6fc-b13aabd64955" alt="DropReaper full size screenshot" />
+  </dialog>
 
   <script>
     (function () {
-      const tabs = Array.from(document.querySelectorAll('.guide-tab'));
-      tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-          tabs.forEach(t => {
-            const active = t === tab;
-            t.setAttribute('aria-selected', active ? 'true' : 'false');
-            const panel = document.getElementById(t.getAttribute('aria-controls'));
-            if (panel) panel.hidden = !active;
+      // Guide tabs
+      const tabBtns = document.querySelectorAll('#guide-tabs .mode-btn');
+      const tabPanels = document.querySelectorAll('.guide-panel');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
           });
+          tabPanels.forEach(p => p.classList.toggle('active', p.dataset.gpanel === target));
         });
       });
+
+      // Settings category chips
+      const chips = document.querySelectorAll('#settings-filter .echip');
+      const rows = document.querySelectorAll('#settings-table tbody tr');
+      chips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const cat = chip.dataset.scat;
+          chips.forEach(c => c.classList.toggle('active', c === chip));
+          rows.forEach(r => r.classList.toggle('is-hidden', cat !== 'all' && r.dataset.cat !== cat));
+        });
+      });
+
+      // Screenshot lightbox
+      const trigger = document.getElementById('open-lightbox');
+      const dialog = document.getElementById('lightbox');
+      if (trigger && dialog && typeof dialog.showModal === 'function') {
+        const open = () => dialog.showModal();
+        trigger.addEventListener('click', open);
+        trigger.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            open();
+          }
+        });
+        dialog.addEventListener('click', e => {
+          if (e.target === dialog) dialog.close();
+        });
+      }
     })();
   </script>
-
 </body>
 </html>
