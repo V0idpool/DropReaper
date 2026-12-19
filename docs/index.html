@@ -248,6 +248,30 @@
       width: 100%;
       height: auto;
     }
+	
+	.shot-frame {
+      width: fit-content;
+      max-width: 100%;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--recessed);
+      border: 1px solid var(--border-hi);
+      cursor: zoom-in;
+    }
+    .shot-frame:hover {
+      border-color: var(--muted);
+    }
+    .shot-frame img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    .shot-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
 
     .sec-title {
       font-size: clamp(1.7rem, 2.6vw, 2.25rem);
@@ -827,14 +851,12 @@
         </div>
 
         <div class="hero-showcase">
-          <div class="hero-frame" id="open-lightbox" role="button" tabindex="0" aria-label="Open full size screenshot">
-            <img
-              src="https://github.com/user-attachments/assets/fd6e9b4f-f272-4882-ae6f-8220f86e449c"
-              alt="DropReaper main window showing active Twitch and Kick sessions"
-              width="1219"
-              height="760"
-            />
-          </div>
+          <div class="hero-frame" data-lightbox role="button" tabindex="0" aria-label="Open full size screenshot">
+  <img
+    src="https://github.com/user-attachments/assets/fd6e9b4f-f272-4882-ae6f-8220f86e449c"
+    alt="DropReaper main window showing active Twitch and Kick sessions"
+  />
+</div>
         </div>
       </div>
     </section>
@@ -857,46 +879,11 @@
                 <li>Choose how general drop streamers get picked: top viewers, people you follow, or smaller streamers</li>
               </ul>
             </div>
-            <div class="feature-visual">
-              <div class="mock-shell">
-                <div class="mock-bar">
-                  <span>Active Sessions</span>
-                  <span class="tag-inline tag-green">3 Mining</span>
-                </div>
-                <div class="mock-stack">
-                  <div class="mock-session" style="--s-col: var(--violet);">
-                    <div>
-                      <strong>Twitch &middot; Account 1</strong>
-                      <span>Rust &middot; Next: Armored Door</span>
-                    </div>
-                    <div class="mock-prog">
-                      <div class="mock-prog-val">68% (38m left)</div>
-                      <div class="mock-track"><div class="mock-fill" style="width: 68%;"></div></div>
-                    </div>
-                  </div>
-                  <div class="mock-session" style="--s-col: var(--kick);">
-                    <div>
-                      <strong>Kick &middot; Account 2</strong>
-                      <span>Escape from Tarkov &middot; Rare Drop</span>
-                    </div>
-                    <div class="mock-prog">
-                      <div class="mock-prog-val">42% (1h 09m)</div>
-                      <div class="mock-track"><div class="mock-fill" style="width: 42%; background: var(--kick);"></div></div>
-                    </div>
-                  </div>
-                  <div class="mock-session" style="--s-col: var(--cyan);">
-                    <div>
-                      <strong>Twitch &middot; Account 3</strong>
-                      <span>HEAD-Only Mode &middot; Watch Streak</span>
-                    </div>
-                    <div class="mock-prog">
-                      <div class="mock-prog-val">9 / 12 min</div>
-                      <div class="mock-track"><div class="mock-fill" style="width: 75%; background: var(--cyan);"></div></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+           <div class="feature-visual">
+  <div class="shot-frame" data-lightbox role="button" tabindex="0" aria-label="Open full size screenshot">
+    <img src="img/accounts.png" alt="DropReaper accounts and per-account settings" loading="lazy" />
+  </div>
+</div>
           </div>
 
           <div class="feature-row flip">
@@ -912,35 +899,10 @@
               </ul>
             </div>
             <div class="feature-visual">
-              <div class="mock-shell">
-                <div class="mock-bar">
-                  <span>Points &amp; Raids (Defaults)</span>
-                  <span class="tag-inline tag-amber">Predictions Off</span>
-                </div>
-                <div class="mock-cap-grid">
-                  <div class="mock-cap">
-                    <div class="mock-cap-label">Bonus Chests &amp; Raids</div>
-                    <div class="mock-cap-val" style="color: var(--green);">+50 / +250</div>
-                    <div class="mock-cap-note">On by default</div>
-                  </div>
-                  <div class="mock-cap">
-                    <div class="mock-cap-label">Majority Odds Only</div>
-                    <div class="mock-cap-val" style="color: var(--violet-soft);">&ge; 55%</div>
-                    <div class="mock-cap-note">Skips coin-flips</div>
-                  </div>
-                  <div class="mock-cap">
-                    <div class="mock-cap-label">Max Bet / Min Reserve</div>
-                    <div class="mock-cap-val" style="color: var(--cyan);">250 / 2,000</div>
-                    <div class="mock-cap-note">Won't drop below reserve</div>
-                  </div>
-                  <div class="mock-cap">
-                    <div class="mock-cap-label">Max Daily Risk Cap</div>
-                    <div class="mock-cap-val" style="color: var(--amber);">1,000 pts</div>
-                    <div class="mock-cap-note">Per account</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+  <div class="shot-frame" data-lightbox role="button" tabindex="0" aria-label="Open full size screenshot">
+    <img src="img/points-raids.png" alt="DropReaper Twitch Points & Raids settings" loading="lazy" />
+  </div>
+</div>
           </div>
 
           <div class="feature-row">
@@ -955,33 +917,11 @@
                 <li>Export and import settings as a JSON file (logins, cookies, and proxies aren't included)</li>
               </ul>
             </div>
-            <div class="feature-visual">
-              <div class="mock-shell">
-                <div class="mock-bar">
-                  <span>Manage Game Filters</span>
-                  <span class="tag-inline tag-violet">Whitelist / Blacklist</span>
-                </div>
-                <div class="mock-dual">
-                  <div class="mock-pane">
-                    <div class="mock-pane-title">Discovered Games</div>
-                    <div class="mock-game-row"><span>Rust</span><span class="tag-inline tag-green">Allowed</span></div>
-                    <div class="mock-game-row"><span>Escape from Tarkov</span><span class="tag-inline tag-green">Allowed</span></div>
-                    <div class="mock-game-row"><span>Palworld</span><span class="tag-inline">-</span></div>
-                    <div class="mock-game-row"><span>Dead by Daylight</span><span class="tag-inline">-</span></div>
-                  </div>
-                  <div class="mock-pane">
-                    <div class="mock-pane-title">Selected List</div>
-                    <div class="mock-game-row"><span>Rust</span><span style="color:var(--dim);font-family:Consolas,monospace;font-size:11.5px;">rust</span></div>
-                    <div class="mock-game-row"><span>Escape from Tarkov</span><span style="color:var(--dim);font-family:Consolas,monospace;font-size:11.5px;">escape-from-tarkov</span></div>
-                    <div style="margin-top:18px;font-size:12px;color:var(--dim);">Leave empty to allow all active games.</div>
-                  </div>
-                </div>
-                <div class="mock-proxy-line">
-                  <span>socks5://127.0.0.1:1080</span>
-                  <span class="tag-inline tag-cyan">Per-Account Proxy</span>
-                </div>
-              </div>
-            </div>
+           <div class="feature-visual">
+  <div class="shot-frame" data-lightbox role="button" tabindex="0" aria-label="Open full size screenshot">
+    <img src="img/game-filters.png" alt="DropReaper Manage Game Filters window" loading="lazy" />
+  </div>
+</div>
           </div>
 
           <div class="feature-row flip">
@@ -996,31 +936,11 @@
                 <li>Local HTML stats report with charts, Goop Vault, activity feed, and CSV/JSON export</li>
               </ul>
             </div>
-            <div class="feature-visual">
-              <div class="mock-shell">
-                <div class="mock-bar">
-                  <span>Discord Webhook</span>
-                  <span class="tag-inline tag-violet">Auto Avatar</span>
-                </div>
-                <div class="mock-discord-embed">
-                  <div class="mock-dc-title">Drop Claimed: Armored Door</div>
-                  <div class="mock-dc-sub"><strong>Rust</strong> | Twitch Rivals Drops</div>
-                  <div class="mock-dc-fields">
-                    <div><span>Platform</span><strong>Twitch</strong></div>
-                    <div><span>Watch Time</span><strong>2h 0m</strong></div>
-                    <div><span>Ping</span><strong>None (Auto-Claim)</strong></div>
-                  </div>
-                </div>
-                <div class="mock-rpc">
-                  <img src="https://raw.githubusercontent.com/V0idpool/DropReaper/refs/heads/main/img/dropreaper.png" alt="DropReaper" class="mock-rpc-icon" onerror="this.style.display='none'" />
-                  <div>
-                    <div class="mock-rpc-k">Watching DropReaper</div>
-                    <div class="mock-rpc-v">Rust</div>
-                    <div class="mock-rpc-s">Next: Armored Door &middot; 2 accounts</div>
-                  </div>
-                </div>
-              </div>
-            </div>
+           <div class="feature-visual">
+  <div class="shot-frame" data-lightbox role="button" tabindex="0" aria-label="Open full size screenshot">
+    <img src="img/mine-report.png" alt="DropReaper HTML stats report and Goop Vault" loading="lazy" />
+  </div>
+</div>
           </div>
 
         </div>
@@ -1276,9 +1196,9 @@
     </div>
   </footer>
 
-  <dialog class="lightbox" id="lightbox">
-    <img src="https://github.com/user-attachments/assets/00cac798-77fc-4da1-b6fc-b13aabd64955" alt="DropReaper full size screenshot" />
-  </dialog>
+<dialog class="lightbox" id="lightbox">
+  <img src="" alt="" />
+</dialog>
 
   <script>
     (function () {
@@ -1302,21 +1222,30 @@
         });
       });
 
-      const trigger = document.getElementById('open-lightbox');
-      const dialog = document.getElementById('lightbox');
-      if (trigger && dialog && typeof dialog.showModal === 'function') {
-        const open = () => dialog.showModal();
-        trigger.addEventListener('click', open);
-        trigger.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            open();
-          }
-        });
-        dialog.addEventListener('click', e => {
-          if (e.target === dialog) dialog.close();
-        });
-      }
+      const triggers = document.querySelectorAll('[data-lightbox]');
+   const dialog = document.getElementById('lightbox');
+   const dialogImg = dialog ? dialog.querySelector('img') : null;
+   if (triggers.length && dialog && dialogImg && typeof dialog.showModal === 'function') {
+     const open = (el) => {
+       const img = el.querySelector('img');
+       if (!img) return;
+       dialogImg.src = img.currentSrc || img.src;
+       dialogImg.alt = img.alt || 'Screenshot';
+       dialog.showModal();
+     };
+     triggers.forEach(el => {
+       el.addEventListener('click', () => open(el));
+       el.addEventListener('keydown', e => {
+         if (e.key === 'Enter' || e.key === ' ') {
+           e.preventDefault();
+           open(el);
+         }
+       });
+     });
+     dialog.addEventListener('click', e => {
+       if (e.target === dialog) dialog.close();
+     });
+   }
     })();
   </script>
 </body>
